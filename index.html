@@ -185,7 +185,7 @@
   .cs-line{stroke:#ffd84d;stroke-width:1.3;stroke-linecap:round;fill:none;animation:csDraw .35s ease-out forwards;}
   @keyframes csDraw{to{stroke-dashoffset:0}}
   .cs-pic{opacity:0;transition:opacity 1.2s ease-in;}
-  #csSky.done .cs-pic{opacity:.33;}
+  #csSky.done .cs-pic{opacity:.6;}
   #csSky.done .cs-tag{opacity:1;}
   #csSky.done .cs-line{stroke:#fff3b0;stroke-width:1.7;filter:drop-shadow(0 0 1.5px #ffd84d);}
   #csReveal{display:none;flex:0 0 auto;width:min(96vw,760px);margin-top:6px;padding:12px 18px 14px;max-height:none;transform:none;}
@@ -256,6 +256,17 @@
   .moonbox svg{width:clamp(110px,22vmin,190px);height:clamp(110px,22vmin,190px);}
   .skypic{display:flex;justify-content:center;margin:4px 0;}
   .skypic svg{width:min(80vw,340px);height:auto;background:#0d0830;border-radius:20px;}
+  /* shorter landscape screens: picture beside the words so the buttons fit without scrolling */
+  @media (orientation:landscape) and (max-height:860px){
+    #skyDetail .detail{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:center;padding:8px 20px 10px;}
+    #skyDetail .detail h1{grid-column:1 / -1;margin-bottom:2px;}
+    #skyDetail .detail .skypic,#skyDetail .detail .moonbox{grid-column:1;grid-row:2 / span 8;flex-direction:column;gap:6px;}
+    #skyDetail .detail > p,#skyDetail .detail .papa,#skyDetail .detail .btns{grid-column:2;}
+    #skyDetail .detail .papa{justify-self:center;}
+    #skyDetail .detail > p{margin:4px 0;}
+    #skyDetail .detail{margin-bottom:8px;}
+    #skyDetail .detail .skypic svg{width:min(30vw,260px);}
+  }
   /* Captain's Log book */
   #book{width:min(96vw,980px);flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;}
   #bookPage{width:100%;flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
@@ -805,13 +816,18 @@ function buildBodies(){
   const c = document.createElement("span"); c.id = "count"; bar.appendChild(c); updateCount();
   space.addEventListener("click", e => { if(!busy()) flyTo(e.clientX, e.clientY, null); });
 }
+// space taken by the Mission Control bar, so planets and their labels sit above it
+function mcBarSpace(){
+  const mb = document.getElementById("missionBar");
+  return (mb && mb.classList.contains("show")) ? mb.offsetHeight + 34 : 0;
+}
 function layout(){
   const W = innerWidth, H = innerHeight;
   const land = W >= H;
   const base = Math.min(land ? Math.min(H*1.0, W*0.62) : Math.min(W*1.0, H*0.62), 900);
   const bar = document.getElementById("stickers");
   if(bar) document.documentElement.style.setProperty("--barh", bar.offsetHeight + "px");
-  const tb = document.getElementById("topbar"); const topPad = Math.max(64, (tb ? tb.offsetHeight : 54) + 10), botPad = (bar ? bar.offsetHeight : 60) + 34;
+  const tb = document.getElementById("topbar"); const topPad = Math.max(64, (tb ? tb.offsetHeight : 54) + 10), botPad = (bar ? bar.offsetHeight : 60) + 34 + mcBarSpace();
   const L = land ? LAYOUT_WIDE : LAYOUT_TALL;
   for(const b of BODIES){
     const [fx, fy] = L[b.id];
@@ -980,9 +996,9 @@ const CONSTS = [
    stars:[[84.1,30.8,1.8,"Dubhe"],[90.0,47.3,2.4,"Merak"],[68.1,60.5,2.4,"Phecda"],[57.5,50.6,3.3,"Megrez"],[40.4,53.3,1.8,"Alioth"],[26.4,54.4,2.2,"Mizar"],[10.0,69.2,1.9,"Alkaid"]],
    strokes:[[6,5,4,3,0,1,2,3]], tags:{},
    picSVG: `<g opacity=".95">`
-     + `<path d="M6 70 Q14 60 24 55 Q40 50 56 48 Q68 52 74 58 Q84 50 86 34 Q84 26 90 28 Q96 36 97 46 Q104 48 108 53 Q110 57 105 59 Q100 61 95 60 Q90 62 86 60 Q80 64 74 66 Q60 72 44 70 Q28 72 16 76 Q8 76 6 70Z" fill="rgba(150,180,255,.22)" stroke="#cfe3ff" stroke-width="1.5" stroke-linejoin="round"/>`
+     + `<path d="M6 70 Q14 60 24 55 Q40 50 56 48 Q68 52 74 58 Q84 50 86 34 Q84 26 90 28 Q96 36 97 46 Q103 48 106 53 Q108 57 104 59 Q100 61 95 60 Q90 62 86 60 Q80 64 74 66 Q60 72 44 70 Q28 72 16 76 Q8 76 6 70Z" fill="rgba(150,180,255,.34)" stroke="#cfe3ff" stroke-width="2" stroke-linejoin="round"/>`
      + `<ellipse cx="85" cy="26" rx="3.2" ry="3.6" fill="rgba(150,180,255,.25)" stroke="#cfe3ff" stroke-width="1.3"/>`
-     + `<circle cx="104" cy="53.5" r="1.3" fill="#cfe3ff"/><circle cx="97" cy="51" r="1.2" fill="#1b0f4d" stroke="#cfe3ff" stroke-width=".5"/>`
+     + `<circle cx="103" cy="53.5" r="1.3" fill="#cfe3ff"/><circle cx="97" cy="51" r="1.2" fill="#1b0f4d" stroke="#cfe3ff" stroke-width=".5"/>`
      + `<path d="M70 66 Q68 78 69 88" stroke="#cfe3ff" stroke-width="4" stroke-linecap="round" fill="none"/>`
      + `<path d="M56 70 Q54 80 55 90" stroke="#cfe3ff" stroke-width="4" stroke-linecap="round" fill="none"/>`
      + `<path d="M34 71 Q32 80 33 90" stroke="#cfe3ff" stroke-width="4" stroke-linecap="round" fill="none"/>`
@@ -1389,7 +1405,7 @@ const SKY = [
    text: ph => "The Moon looks different on different nights. These shapes are called Moon phases. The Moon does not make its own light. It shines because sunlight bounces off it. As the Moon travels around the Earth, we see different amounts of its sunlit side.",
    look: ph => "Look for the Moon outside. Is it a crescent, a half, a big round circle, or somewhere in between? Draw its shape in your Captain's Log!"},
   {id:"saturn", icon:"🪐", title:"Saturn in the Evening", months:[9,10,11,12,1,2], when:"Evenings, September to February",
-   text: () => "Saturn is the planet with beautiful rings. In December 2026, Saturn is the only bright planet visible in the evening sky when darkness falls. It looks like a bright, golden star that doesn't twinkle much.",
+   text: () => "Saturn is the planet with beautiful rings. On fall and winter evenings, Saturn can shine in the sky after dark. It looks like a bright, golden star that doesn't twinkle much.",
    look: () => "Look up high in the evening sky for a steady golden 'star'. Through Papa's telescope, you might see Saturn's rings!"},
   {id:"orion", icon:"🏹", title:"Orion the Hunter", months:[11,12,1,2,3], when:"Evenings, November to March",
    text: () => "Orion is a hunter in the sky. Look for three stars in a row. That is his belt! Orion's shoulder star, Betelgeuse, glows red-orange, and his bright foot star, Rigel, glows blue-white.",
@@ -1397,16 +1413,16 @@ const SKY = [
   {id:"dipper", icon:"🥄", title:"Big Dipper and the North Star", months:[1,2,3,4,5,6,7,8,9,10,11,12], when:"Clear nights, all year",
    text: () => "The Big Dipper looks like a giant spoon. The two stars at the end of the spoon's cup point to the North Star. The North Star stays in almost the same spot all night, while the other stars slowly circle around it.",
    look: () => "Find the Big Dipper, then follow the two pointer stars at the end of its cup to the North Star. In the evening in fall and early winter, the Big Dipper is low in the northern sky, so look near the horizon."},
-  {id:"jupiter", icon:"🟠", title:"Jupiter and the Moon", months:[12,1,2,3,4], when:"Late night, around December 26 and 27",
-   special: d => d.getMonth() === 11 && (d.getDate() === 26 || d.getDate() === 27),
-   text: () => "Jupiter is the biggest planet. Around December 26 and 27, 2026, the bright Moon rises in the east a few hours after sunset, and Jupiter is nearby, along with reddish Mars and the star Regulus.",
+  {id:"jupiter", icon:"🟠", title:"Jupiter and the Moon", months:[12,1,2,3,4], when:"A few hours after sunset tonight",
+   special: d => d.getFullYear() === 2026 && d.getMonth() === 11 && (d.getDate() === 26 || d.getDate() === 27),
+   text: () => "Jupiter is the biggest planet. Right now, the bright Moon rises in the east a few hours after sunset, and Jupiter is nearby, along with reddish Mars and the star Regulus.",
    look: () => "A few hours after sunset, look east for the bright Moon. Can you find Jupiter shining nearby? Jupiter looks like a very bright star. Through binoculars or Papa's telescope, you might even see some of Jupiter's biggest moons as tiny dots!"},
   {id:"jupitergen", icon:"🟠", title:"Find Jupiter", months:[12,1,2,3,4], when:"Late night to dawn, winter",
-   hideIf: d => d.getMonth() === 11 && (d.getDate() === 26 || d.getDate() === 27),
-   text: () => "Jupiter is the biggest planet. In December 2026, Jupiter rises in the east a few hours after sunset and shines until dawn. It looks like a very bright, steady star.",
+   hideIf: d => d.getFullYear() === 2026 && d.getMonth() === 11 && (d.getDate() === 26 || d.getDate() === 27),
+   text: () => "Jupiter is the biggest planet. On winter nights, Jupiter rises in the east in the evening or night and shines until dawn. It looks like a very bright, steady star.",
    look: () => "Look east later in the evening, or high in the sky before dawn, for a very bright 'star'. That's Jupiter! Through binoculars, you might see some of its biggest moons as tiny dots."},
   {id:"venus", icon:"⭐", title:"Venus, the Morning Star", months:[11,12,1], when:"Before sunrise, looking east",
-   text: () => "Venus is the brightest planet in our sky. In December 2026, Venus shines in the east before sunrise, so people sometimes call it the Morning Star.",
+   text: () => "Venus is the brightest planet in our sky. In late fall and early winter, Venus shines in the east before sunrise, so people sometimes call it the Morning Star.",
    look: () => "Early in the morning, before the Sun comes up, look low in the east for a very bright, beautiful 'star'. That's Venus! Only look for it with a grown-up, and never look at the Sun."},
   {id:"leo", icon:"🦁", title:"Leo the Lion", months:[2,3,4,5], when:"Evenings, spring",
    text: () => "Leo is a lion! The stars of his head and mane look like a backwards question mark. Leo's brightest star is called Regulus.",
@@ -1568,11 +1584,13 @@ function nextMission(first){
   document.getElementById("mcText").textContent = m.q;
   setHint("Mission Control: find the answer!");
   say((first ? "Mission Control to Captain " + PLAYER_NAME + "! " : "Next mission! ") + m.q);
+  layout();
 }
 function clearMcHints(){ document.querySelectorAll(".body-btn.mc-hint").forEach(e => e.classList.remove("mc-hint")); }
 function stopMissions(speak){
   mc = null; clearMcHints();
   document.getElementById("missionBar").classList.remove("show");
+  layout();
   setHint("Tap a planet to fly there!");
   if(speak) say("Mission Control signing off. Great flying, " + PLAYER_NAME + "!");
 }
