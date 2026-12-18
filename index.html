@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#120a3a">
 <title>Space Explorer!</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -193,6 +194,113 @@
   #csReveal p.fact{margin:2px 0 10px;}
   #csReveal .earned{margin-bottom:6px;}
   @media (max-width:480px), (max-height:700px){ #csReveal{padding:8px 10px 10px;} .cs-mode{min-height:52px;padding:6px 14px;} }
+
+  /* ---------- Phase 1 additions: saved progress, Captain's Log, Tonight's Sky, Mission Control ---------- */
+  #stickers{pointer-events:none;}
+  #menu{position:fixed;left:8px;top:8px;z-index:7;display:flex;flex-direction:column;gap:clamp(8px,1.6vmin,14px);}
+  .menu-btn{position:relative;width:clamp(60px,8.6vmin,80px);height:clamp(60px,8.6vmin,80px);border-radius:50%;
+    border:3px solid #ffd84d;background:radial-gradient(circle at 40% 35%,#3b2a8f,#160c44);padding:8px;cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,.3);}
+  .menu-btn:active{transform:translateY(3px);}
+  .menu-btn svg{width:100%;height:100%;display:block;pointer-events:none;}
+  .menu-btn .lab{position:absolute;top:100%;left:-6px;margin-top:4px;white-space:nowrap;font-size:clamp(12px,1.8vmin,17px);font-weight:bold;
+    color:#ffe9a8;background:rgba(20,10,60,.7);padding:1px 8px;border-radius:999px;pointer-events:none;text-shadow:0 1px 0 #000;}
+  .menu-btn .dot{position:absolute;right:-4px;top:-4px;width:22px;height:22px;border-radius:50%;background:#ff5e7e;border:2px solid #fff;display:none;}
+  .menu-btn.hasnew .dot{display:block;}
+  #missionBar{position:fixed;left:50%;bottom:calc(var(--barh,70px) + 22px);transform:translateX(-50%);z-index:8;display:none;pointer-events:none;align-items:center;gap:10px;
+    background:linear-gradient(180deg,#2f80ed,#1d5fc0);border:4px solid #ffd84d;border-radius:26px;padding:8px 10px 8px 18px;
+    max-width:min(94vw,720px);box-shadow:0 6px 18px rgba(0,0,0,.45);}
+  #missionBar.show{display:flex;}
+  #missionBar .mt{font-size:clamp(17px,2.8vmin,26px);font-weight:bold;text-shadow:0 2px 0 rgba(0,0,0,.35);text-align:center;}
+  #missionBar .mc-lvl{font-size:clamp(12px,1.8vmin,16px);background:rgba(255,255,255,.2);border-radius:999px;padding:2px 10px;white-space:nowrap;}
+  .mbar-btn{pointer-events:auto;border:none;border-radius:999px;min-width:52px;min-height:52px;font-size:22px;font-weight:bold;cursor:pointer;color:#2b1d4f;background:#ffd84d;}
+  .mbar-btn.stop{background:#ff8fab;color:#fff;}
+  #missionBar.shake{animation:mshake .45s;}
+  @keyframes mshake{0%,100%{transform:translateX(-50%)}25%{transform:translateX(calc(-50% - 10px))}75%{transform:translateX(calc(-50% + 10px))}}
+  .body-btn.mc-hint .art{animation:hintpulse .8s ease-in-out infinite;}
+  @keyframes hintpulse{0%,100%{filter:drop-shadow(0 0 6px #ffd84d)}50%{filter:drop-shadow(0 0 26px #ffd84d) brightness(1.3)}}
+  .body-btn.idle-hint .art{animation:hintpulse 1s ease-in-out 3;}
+  .panelOv{background:radial-gradient(ellipse at 50% 25%,#2a1866 0%,#120a3a 55%,#08041e 100%);flex-direction:column;justify-content:flex-start;
+    padding:10px 12px 12px;z-index:12;}
+  .panel-scroll{flex:1 1 auto;min-height:0;width:100%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+    display:flex;flex-direction:column;align-items:center;}
+  .p-title{font-size:clamp(28px,5.6vmin,54px);font-weight:bold;color:#ffd84d;text-shadow:0 4px 0 #b5179e,0 8px 16px rgba(0,0,0,.5);text-align:center;flex:1;line-height:1.1;}
+  .p-sub{font-size:clamp(17px,2.8vmin,26px);font-weight:bold;text-align:center;margin:4px 8px 10px;max-width:900px;text-shadow:0 2px 0 rgba(0,0,0,.4);}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,21vmin,210px),1fr));gap:clamp(10px,1.8vmin,18px);width:min(100%,1000px);padding:6px 6px 20px;}
+  .tile{position:relative;border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);border-radius:24px;padding:8px 6px 10px;color:#fff;
+    cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-weight:bold;font-size:clamp(16px,2.5vmin,23px);min-height:130px;text-align:center;}
+  .tile:active{transform:scale(.96);}
+  .tile svg.art,.tile .pic{width:clamp(64px,12vmin,110px);height:clamp(64px,12vmin,110px);pointer-events:none;}
+  .tile .pic{font-size:clamp(50px,10vmin,90px);line-height:1.1;}
+  .tile.done{border-color:#ffd84d;background:rgba(255,216,77,.13);}
+  .tile .got{position:absolute;right:-10px;top:-10px;width:44px;height:44px;opacity:0;transform:scale(0);transition:all .4s cubic-bezier(.3,1.8,.5,1);pointer-events:none;}
+  .tile.done .got{opacity:1;transform:scale(1);}
+  .tile .when{font-size:clamp(12px,1.8vmin,16px);opacity:.85;font-weight:normal;margin-top:2px;}
+  .tile.locked{opacity:.55;}
+  .big-choice{display:flex;gap:clamp(14px,3vmin,30px);flex-wrap:wrap;justify-content:center;margin-top:10px;width:min(100%,900px);}
+  .choice{flex:1 1 260px;max-width:420px;min-height:200px;border-radius:32px;border:5px solid #ffd84d;cursor:pointer;color:#fff;font-weight:bold;
+    font-size:clamp(24px,4.4vmin,40px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;
+    box-shadow:0 8px 0 rgba(0,0,0,.3);}
+  .choice:active{transform:translateY(4px);}
+  .choice .pic{font-size:clamp(60px,12vmin,110px);line-height:1;}
+  .choice small{font-size:clamp(15px,2.4vmin,22px);font-weight:normal;opacity:.9;}
+  .c-sky{background:linear-gradient(180deg,#1f6f8b,#123a5c);}
+  .c-mc{background:linear-gradient(180deg,#c0396b,#6a1b5c);}
+  .lvl-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:4px 0 12px;}
+  /* detail cards */
+  .detail{width:min(94vw,820px);background:#fffaf0;color:#2b1d4f;border-radius:32px;border:8px solid #ffd84d;padding:16px 20px 20px;text-align:center;margin:6px 0 20px;}
+  .detail h1{margin:2px 0 6px;font-size:clamp(28px,5.6vmin,50px);color:#e07a00;text-shadow:2px 2px 0 #2b1d4f,-1px -1px 0 #2b1d4f,1px -1px 0 #2b1d4f,-1px 1px 0 #2b1d4f;}
+  .detail p{font-size:clamp(19px,3.4vmin,30px);line-height:1.35;margin:6px 0;font-weight:bold;}
+  .detail .papa{display:inline-block;background:#ffe1ec;border-radius:999px;padding:6px 20px;font-size:clamp(20px,3.6vmin,32px);font-weight:bold;color:#b5179e;margin:6px 0;}
+  .moonbox{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:4px 0;}
+  .moonbox svg{width:clamp(110px,22vmin,190px);height:clamp(110px,22vmin,190px);}
+  .skypic{display:flex;justify-content:center;margin:4px 0;}
+  .skypic svg{width:min(80vw,340px);height:auto;background:#0d0830;border-radius:20px;}
+  /* Captain's Log book */
+  #book{width:min(96vw,980px);flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;}
+  #bookPage{width:100%;flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+    background:#fffaf0;color:#2b1d4f;border-radius:26px;border:10px solid #8d5a2b;box-shadow:inset 0 0 0 4px #c48a4a,0 12px 30px rgba(0,0,0,.5);
+    padding:12px 14px 16px;}
+  #bookPage h2{margin:0 0 8px;text-align:center;font-size:clamp(24px,4.6vmin,42px);color:#b5179e;}
+  .book-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px;flex:0 0 auto;}
+  .book-nav .pg{font-size:clamp(16px,2.6vmin,24px);font-weight:bold;min-width:90px;text-align:center;}
+  .navbtn{border:none;border-radius:999px;min-width:72px;min-height:64px;font-size:34px;font-weight:bold;background:#ffd84d;color:#2b1d4f;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);}
+  .navbtn:disabled{opacity:.35;}
+  .log-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(90px,15vmin,140px),1fr));gap:clamp(8px,1.6vmin,16px);}
+  .log-item{position:relative;border:3px solid #e6d8bf;background:#fff;border-radius:18px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;
+    font-weight:bold;font-size:clamp(13px,2.1vmin,19px);text-align:center;cursor:pointer;color:#2b1d4f;min-height:100px;}
+  .log-item svg.art{width:clamp(52px,10vmin,92px);height:clamp(52px,10vmin,92px);filter:grayscale(1);opacity:.35;}
+  .log-item.on svg.art{filter:none;opacity:1;}
+  .log-item .mini-cs{width:clamp(56px,10vmin,96px);height:clamp(50px,9vmin,86px);}
+  .log-item .badge{font-size:clamp(40px,8vmin,70px);line-height:1.1;filter:grayscale(1);opacity:.35;}
+  .log-item.on .badge{filter:none;opacity:1;}
+  .log-item .st{position:absolute;right:-6px;top:-8px;width:34px;opacity:0;transform:scale(0);}
+  .log-item.on .st{opacity:1;transform:scale(1);transition:all .4s;}
+  .sky-entry{display:flex;gap:12px;align-items:center;border:3px solid #e6d8bf;background:#fff;border-radius:18px;padding:8px 10px;margin-bottom:10px;}
+  .sky-entry .thumb{width:clamp(80px,16vmin,140px);height:clamp(60px,12vmin,105px);border-radius:12px;background:#0d0830;flex:0 0 auto;object-fit:contain;display:flex;align-items:center;justify-content:center;font-size:44px;overflow:hidden;}
+  .sky-entry .thumb img{width:100%;height:100%;object-fit:contain;}
+  .sky-entry .txt{flex:1;font-weight:bold;font-size:clamp(16px,2.8vmin,26px);}
+  .sky-entry .txt small{display:block;font-weight:normal;opacity:.75;font-size:.8em;}
+  .sky-entry button{border:none;border-radius:999px;min-height:56px;padding:8px 16px;font-size:clamp(15px,2.4vmin,21px);font-weight:bold;background:#9b5de5;color:#fff;cursor:pointer;}
+  .empty{text-align:center;font-size:clamp(18px,3vmin,26px);font-weight:bold;opacity:.7;padding:30px 10px;}
+  /* drawing */
+  #drawWrap{width:min(94vw,760px);display:flex;flex-direction:column;align-items:center;gap:8px;}
+  #drawCv{width:100%;aspect-ratio:4/3;max-height:60vh;background:#0b0726;border-radius:20px;border:6px solid #ffd84d;touch-action:none;}
+  .draw-tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;}
+  .col{width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.5);cursor:pointer;}
+  .col.on{border-color:#fff;box-shadow:0 0 0 4px #ffd84d;}
+  /* grown-ups */
+  #grownOv{z-index:20;}
+  .grown{width:min(92vw,620px);background:#fff;color:#2b1d4f;border-radius:28px;padding:20px 22px;text-align:center;border:6px solid #9b5de5;}
+  .grown h1{margin:0 0 8px;font-size:clamp(24px,4.4vmin,38px);}
+  .grown p{font-size:clamp(16px,2.6vmin,22px);margin:6px 0 14px;}
+  .grown .btns{margin-top:10px;}
+  .grown .bigbtn{min-height:60px;}
+  .b-red{background:#e63946;} .b-gray{background:#8d99ae;}
+  #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;background:rgba(0,0,0,.75);color:#fff;padding:8px 18px;border-radius:999px;
+    font-size:clamp(15px,2.4vmin,22px);font-weight:bold;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw;text-align:center;}
+  #toast.show{opacity:1;}
+  #storeWarn{display:none;}
 </style>
 </head>
 <body>
@@ -271,6 +379,77 @@
     </div>
   </div>
 </div>
+
+<div id="menu">
+  <button class="menu-btn" id="logBtn" aria-label="Captain's Log"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M8 22 Q28 14 48 24 Q68 14 92 22 L92 82 Q68 74 48 84 Q28 74 8 82Z" fill="#fff6d8" stroke="#8d5a2b" stroke-width="5" stroke-linejoin="round"/><path d="M48 24 L48 84" stroke="#8d5a2b" stroke-width="4"/><path d="M18 38 H40 M18 50 H40 M18 62 H36 M56 38 H82 M56 50 H82 M60 62 H82" stroke="#c9a46a" stroke-width="4" stroke-linecap="round"/><path d="M66 8 L70 18 L81 18 L72 25 L75 36 L66 29 L57 36 L60 25 L51 18 L62 18Z" fill="#ffd60a" stroke="#e29400" stroke-width="2"/></svg><span class="lab">Captain's Log</span></button>
+  <button class="menu-btn" id="msnBtn" aria-label="Missions"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="none" stroke="#7ee8fa" stroke-width="5"/><circle cx="50" cy="50" r="26" fill="none" stroke="#7ee8fa" stroke-width="4" opacity=".7"/><circle cx="50" cy="50" r="8" fill="#ffd84d"/><path d="M50 50 L82 20" stroke="#ff5e7e" stroke-width="6" stroke-linecap="round"/><circle cx="70" cy="66" r="5" fill="#fff"/></svg><span class="lab">Missions</span><span class="dot"></span></button>
+</div>
+<div id="missionBar" role="status"><span class="mc-lvl" id="mcLvl"></span><span class="mt" id="mcText"></span><button class="mbar-btn" id="mcRepeat" aria-label="Hear the mission again">🔊</button><button class="mbar-btn stop" id="mcStop" aria-label="Stop missions">✖</button></div>
+
+<div id="msnOv" class="overlay panelOv" role="dialog" aria-modal="true">
+  <div class="cs-head"><button class="bigbtn b-green cs-back" id="msnHome" aria-label="Back to space"></button><div class="p-title">Missions</div><div style="width:clamp(64px,9vmin,84px)"></div></div>
+  <div class="panel-scroll" id="msnHomeView">
+    <div class="p-sub" id="msnSub">Pick a mission, Captain!</div>
+    <div class="big-choice">
+      <button class="choice c-sky" id="goSky"><span class="pic">🌙</span><span>Tonight's Sky</span><small id="skyChoiceSub"></small></button>
+      <button class="choice c-mc" id="goMc"><span class="pic">🚀</span><span>Mission Control</span><small id="mcChoiceSub"></small></button>
+    </div>
+  </div>
+  <div class="panel-scroll" id="skyView" style="display:none">
+    <div class="cs-head" style="width:min(100%,1000px)"><button class="bigbtn b-purple cs-back" id="skyBack" aria-label="Back to missions"></button><div class="p-title" style="font-size:clamp(24px,4.6vmin,44px)">Tonight's Sky</div><div id="skyCount" class="mc-lvl" style="background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font-weight:bold"></div></div>
+    <div class="p-sub">Sky missions to do outside with Papa!</div>
+    <div class="moonbox" id="moonToday"></div>
+    <div class="grid" id="skyGrid"></div>
+  </div>
+  <div class="panel-scroll" id="skyDetail" style="display:none"></div>
+  <div class="panel-scroll" id="mcView" style="display:none">
+    <div class="cs-head" style="width:min(100%,1000px)"><button class="bigbtn b-purple cs-back" id="mcBack" aria-label="Back to missions"></button><div class="p-title" style="font-size:clamp(24px,4.6vmin,44px)">Mission Control</div><div style="width:60px"></div></div>
+    <div class="p-sub">Listen to Mission Control, then fly your rocket to the answer!</div>
+    <div class="lvl-row">
+      <button class="cs-mode on" id="mcEasyBtn">⭐ Easy</button>
+      <button class="cs-mode" id="mcHardBtn">🚀🚀 Harder</button>
+    </div>
+    <div class="big-choice"><button class="choice c-mc" id="mcStart"><span class="pic">📡</span><span>Start missions!</span><small id="mcProg"></small></button></div>
+  </div>
+</div>
+
+<div id="logOv" class="overlay panelOv" role="dialog" aria-modal="true">
+  <div class="cs-head"><button class="bigbtn b-green cs-back" id="logHome" aria-label="Back to space"></button><div class="p-title">Captain's Log</div><button class="menu-btn" id="grownBtn" aria-label="Grown-ups: press and hold" style="width:56px;height:56px;font-size:28px">⚙️</button></div>
+  <div id="book">
+    <div id="bookPage"></div>
+    <div class="book-nav"><button class="navbtn" id="bookPrev" aria-label="Previous page">◀</button><span class="pg" id="bookPg"></span><button class="navbtn" id="bookNext" aria-label="Next page">▶</button></div>
+  </div>
+</div>
+
+<div id="drawOv" class="overlay panelOv" role="dialog" aria-modal="true">
+  <div class="cs-head"><button class="bigbtn b-purple cs-back" id="drawBack" aria-label="Back to Captain's Log"></button><div class="p-title" id="drawTitle" style="font-size:clamp(22px,4.2vmin,40px)">Draw what you saw!</div><div style="width:60px"></div></div>
+  <div id="drawWrap">
+    <canvas id="drawCv" width="800" height="600"></canvas>
+    <div class="draw-tools" id="drawCols"></div>
+    <div class="btns">
+      <button class="bigbtn b-blue" id="drawClear"></button>
+      <button class="bigbtn b-green" id="drawSave"></button>
+    </div>
+  </div>
+</div>
+
+<div id="grownOv" class="overlay" role="dialog" aria-modal="true">
+  <div class="grown">
+    <h1>Grown-ups</h1>
+    <p id="grownText">Progress is saved on this iPad only. Nothing is sent anywhere.</p>
+    <p id="storeWarn">Saving isn't available right now (for example, in private browsing), so progress may not be kept.</p>
+    <div class="btns">
+      <button class="bigbtn b-red" id="resetBtn">Reset all progress</button>
+      <button class="bigbtn b-gray" id="grownClose">Close</button>
+    </div>
+    <div class="btns" id="resetConfirm" style="display:none;margin-top:14px">
+      <p style="width:100%;font-weight:bold">Erase all stars, missions, and drawings?</p>
+      <button class="bigbtn b-red" id="resetYes">Yes, erase</button>
+      <button class="bigbtn b-green" id="resetNo">No, keep</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
 <canvas id="confetti"></canvas>
 
 <script>
@@ -314,12 +493,12 @@ const BODIES = [
     "The asteroids are very far apart from each other, so spaceships can fly through safely."]},
   {id:"jupiter", name:"Jupiter", color:"#e9a86b", size:.15, facts:[
     "Jupiter is the biggest planet. It has a giant storm that is bigger than the whole Earth!",
-    "Jupiter has lots and lots of moons. It has more than 90 of them!",
+    "Jupiter has lots and lots of moons. It has more than 100 of them!",
     "Jupiter is made mostly of gas. There is no ground to stand on!"]},
   {id:"saturn", name:"Saturn", color:"#e9c46a", size:.115, facts:[
     "Saturn has beautiful rings. The rings are made of lots of pieces of ice and rock.",
     "Saturn is very light for its size. In a giant bathtub, it would float!",
-    "Saturn has more moons than any other planet. It has more than 200!"]},
+    "Saturn has more moons than any other planet. It has nearly 300!"]},
   {id:"uranus", name:"Uranus", color:"#6fd6e8", size:.095, facts:[
     "Uranus spins on its side, so it rolls around the Sun like a ball.",
     "Uranus looks blue-green because of a gas in its air called methane.",
@@ -621,7 +800,6 @@ function buildBodies(){
   for(const b of BODIES){
     const s = document.createElement("button"); s.className = "slot"; s.dataset.id = b.id; s.setAttribute("aria-label", b.name);
     s.innerHTML = svgFor(b.id,"100%","100%",false).replace('class="art"','class="mini"') + STAR_SVG.replace("<svg","<svg class=\"st\"");
-    s.addEventListener("click", e => { e.stopPropagation(); goTo(b.id); });
     bar.appendChild(s);
   }
   const c = document.createElement("span"); c.id = "count"; bar.appendChild(c); updateCount();
@@ -632,6 +810,7 @@ function layout(){
   const land = W >= H;
   const base = Math.min(land ? Math.min(H*1.0, W*0.62) : Math.min(W*1.0, H*0.62), 900);
   const bar = document.getElementById("stickers");
+  if(bar) document.documentElement.style.setProperty("--barh", bar.offsetHeight + "px");
   const tb = document.getElementById("topbar"); const topPad = Math.max(64, (tb ? tb.offsetHeight : 54) + 10), botPad = (bar ? bar.offsetHeight : 60) + 34;
   const L = land ? LAYOUT_WIDE : LAYOUT_TALL;
   for(const b of BODIES){
@@ -704,6 +883,7 @@ function flyTo(tx, ty, onArrive){
 }
 function goTo(id){
   if(busy()) return;
+  if(mcHandleTap(id)) return;
   const [px, py] = parkPoint(id);
   rocketAt = id;
   document.getElementById("hint").textContent = "Flying to " + BODIES.find(b=>b.id===id).name + "...";
@@ -785,8 +965,7 @@ function party(){
 }
 function replay(){
   document.getElementById("party").classList.remove("show");
-  visited.clear(); updateCount();
-  document.querySelectorAll(".body-btn.visited,.slot.on").forEach(e => e.classList.remove("visited","on"));
+  // Phase 1: keep her saved stars; just close the party.
   stopTalking();
   say("Let's explore again, " + PLAYER_NAME + "! Tap a planet to fly there.");
 }
@@ -800,6 +979,16 @@ const CONSTS = [
   {id:"bigdipper", name:"The Big Dipper", pic:"🐻", picName:"part of the Great Bear",
    stars:[[84.1,30.8,1.8,"Dubhe"],[90.0,47.3,2.4,"Merak"],[68.1,60.5,2.4,"Phecda"],[57.5,50.6,3.3,"Megrez"],[40.4,53.3,1.8,"Alioth"],[26.4,54.4,2.2,"Mizar"],[10.0,69.2,1.9,"Alkaid"]],
    strokes:[[6,5,4,3,0,1,2,3]], tags:{},
+   picSVG: `<g opacity=".95">`
+     + `<path d="M6 70 Q14 60 24 55 Q40 50 56 48 Q68 52 74 58 Q84 50 86 34 Q84 26 90 28 Q96 36 97 46 Q104 48 108 53 Q110 57 105 59 Q100 61 95 60 Q90 62 86 60 Q80 64 74 66 Q60 72 44 70 Q28 72 16 76 Q8 76 6 70Z" fill="rgba(150,180,255,.22)" stroke="#cfe3ff" stroke-width="1.5" stroke-linejoin="round"/>`
+     + `<ellipse cx="85" cy="26" rx="3.2" ry="3.6" fill="rgba(150,180,255,.25)" stroke="#cfe3ff" stroke-width="1.3"/>`
+     + `<circle cx="104" cy="53.5" r="1.3" fill="#cfe3ff"/><circle cx="97" cy="51" r="1.2" fill="#1b0f4d" stroke="#cfe3ff" stroke-width=".5"/>`
+     + `<path d="M70 66 Q68 78 69 88" stroke="#cfe3ff" stroke-width="4" stroke-linecap="round" fill="none"/>`
+     + `<path d="M56 70 Q54 80 55 90" stroke="#cfe3ff" stroke-width="4" stroke-linecap="round" fill="none"/>`
+     + `<path d="M34 71 Q32 80 33 90" stroke="#cfe3ff" stroke-width="4" stroke-linecap="round" fill="none"/>`
+     + `<path d="M22 74 Q20 82 21 90" stroke="#cfe3ff" stroke-width="4" stroke-linecap="round" fill="none"/>`
+     + `<path d="M66 88 L72 88 M52 90 L58 90 M30 90 L36 90 M18 90 L24 90" stroke="#cfe3ff" stroke-width="1.6" stroke-linecap="round"/>`
+     + `</g>`,
    facts:[
     "The Big Dipper looks like a giant spoon in the sky! It is part of a bigger star picture called the Great Bear.",
     "The two stars at the end of the spoon's cup point to the North Star.",
@@ -921,7 +1110,7 @@ function openStars(){
 }
 function closeStars(){ csOv.classList.remove("show","pick","play"); cs = null; stopTalking(); }
 function csSetMode(easy){
-  csEasy = easy; csRenderPicker();
+  csEasy = easy; P.csEasy = easy; saveProgress(); csRenderPicker();
   say(easy ? "Easy stars! Follow the numbers: one, two, three!" : "Tricky stars! No numbers. Look at the little picture, and connect the stars that go together.");
 }
 function csStart(id){
@@ -951,7 +1140,7 @@ function csBuildSky(){
   });
   csSky.classList.remove("done");
   csSky.innerHTML = `<defs><radialGradient id="csGlow"><stop offset="0" stop-color="#fff6c9" stop-opacity=".75"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></radialGradient></defs>
-    <g>${bg}</g><text class="cs-pic" x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="78">${c.pic}</text>
+    <g>${bg}</g>${c.picSVG ? `<g class="cs-pic">${c.picSVG}</g>` : `<text class="cs-pic" x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="78">${c.pic}</text>`}
     <g id="csLines"></g><g>${st}</g><g id="csNextNum"></g>`;
 }
 function csStarEl(i){ return csSky.querySelector(`.cs-star[data-i="${i}"]`); }
@@ -980,6 +1169,18 @@ function csOops(i){
   el.classList.remove("oops"); void el.getBBox(); el.classList.add("oops");
   setTimeout(() => el.classList.remove("oops"), 550);
 }
+function csWrongSay(){ // spoken, step-by-step hints for wrong taps in Star Pictures
+  if(!cs) return;
+  if(csEasy){
+    const n = cs.k + 1;
+    say(cs.wrongEasy >= 1 ? "Look for the star with the glowing ring. It's number " + n + "!" : "Not that one! Find star number " + n + ". It's glowing!");
+    cs.wrongEasy = (cs.wrongEasy || 0) + 1;
+  } else if(cs.wrong <= 1){
+    say("Not that one! Try a star that connects to the glowing star.");
+  } else {
+    say("Here's a hint: the stars that can come next are twinkling!");
+  }
+}
 function csHint(){ // Tricky mode: after two misses, make the stars that can come next twinkle
   csSky.querySelectorAll(".cs-star.hint").forEach(e => e.classList.remove("hint"));
   cs.c.stars.forEach((s, i) => {
@@ -1003,7 +1204,7 @@ function csTap(e){
       csNote(); csLight(step.to); cs.k++;
       if(cs.k >= cs.steps.length) csFinish(); else csMarkNext();
     } else if(bd <= hit){
-      csOops(best); csStarEl(step.to).classList.remove("next"); void csStarEl(step.to).getBBox(); csStarEl(step.to).classList.add("next");
+      csOops(best); cs.wrong = (cs.wrong||0) + 1; csWrongSay(); csStarEl(step.to).classList.remove("next"); void csStarEl(step.to).getBBox(); csStarEl(step.to).classList.add("next");
     }
     return;
   }
@@ -1021,6 +1222,7 @@ function csTap(e){
   } else {
     csOops(s); cs.wrong++;
     if(cs.wrong >= 2) csHint();
+    csWrongSay();
   }
 }
 function csSetPen(i){
@@ -1039,7 +1241,7 @@ function csFinish(){
     const earned = document.getElementById("csEarned");
     if(isNew){ earned.innerHTML = STAR_SVG + "<span>You got a star!</span>"; earned.style.display = "inline-flex"; }
     else earned.style.display = "none";
-    document.getElementById("csRName").textContent = c.name + " " + c.pic;
+    document.getElementById("csRName").textContent = c.name + (c.picSVG ? "" : " " + c.pic);
     document.getElementById("csPlay").classList.add("revealed");
     csShowFact(0, true);
   }, 700);
@@ -1112,10 +1314,505 @@ document.getElementById("startBtn").addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && cardOv.classList.contains("show")) closeCard(); });
 
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
 buildBodies(); makeStars(); layout(); requestAnimationFrame(drawSky);
 let rt = null;
 addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { makeStars(); layout(); }, 120); });
+
+/* ================= Phase 1 additions ================= */
+/* ---------- Saved progress (localStorage, on this device only) ---------- */
+const SAVE_KEY = "spaceExplorer.v1";
+let storeOK = true;
+const P = { visited: [], csDone: [], csEasy: true, mcLevel: "easy", mcDone: [], skyDone: [], drawings: {}, partyShown: false };
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(raw){ const o = JSON.parse(raw); if(o && typeof o === "object") for(const k of Object.keys(P)) if(k in o) P[k] = o[k]; }
+    localStorage.setItem("__t", "1"); localStorage.removeItem("__t");
+  }catch(e){ storeOK = false; }
+  for(const k of ["visited","csDone","mcDone","skyDone"]) if(!Array.isArray(P[k])) P[k] = [];
+  if(!P.drawings || typeof P.drawings !== "object") P.drawings = {};
+}
+function saveProgress(){
+  P.visited = [...visited]; P.csDone = [...csDone];
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(P)); storeOK = true; }
+  catch(e){ storeOK = false; toast("Couldn't save progress on this iPad."); }
+}
+loadProgress();
+P.visited.forEach(id => { if(BODIES.some(b => b.id === id)) visited.add(id); });
+P.csDone.forEach(id => { if(CONSTS.some(c => c.id === id)) csDone.add(id); });
+function applyVisitedUI(){
+  visited.forEach(id => { if(els[id]) els[id].classList.add("visited"); const s = document.querySelector('.slot[data-id="' + id + '"]'); if(s) s.classList.add("on"); });
+  updateCount();
+}
+let toastT = null;
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
+
+/* ---------- Moon phase (computed on this device from the date) ---------- */
+// Low-precision Meeus formula for the Moon's elongation from the Sun (a few degrees of accuracy, plenty for naming the phase).
+function moonPhase(date){
+  const d = date.getTime()/86400000 + 2440587.5 - 2451545.0;
+  const rad = x => x*Math.PI/180;
+  const D = rad((297.8501921 + 12.19074912*d) % 360), M = rad((357.5291092 + 0.98560028*d) % 360), Mp = rad((134.9633964 + 13.06499295*d) % 360);
+  const corr = 6.289*Math.sin(Mp) - 2.100*Math.sin(M) - 1.274*Math.sin(2*D - Mp) - 0.658*Math.sin(2*D) - 0.214*Math.sin(2*Mp) - 0.110*Math.sin(D);
+  const ang = ((D*180/Math.PI) + corr) % 360;
+  const f = ((ang % 360) + 360) % 360 / 360; // 0 = new, .25 = first quarter, .5 = full, .75 = third quarter
+  const illum = (1 - Math.cos(2*Math.PI*f))/2;
+  const names = [
+    [0.0339, "New Moon", "new"], [0.2161, "Waxing Crescent", "waxing crescent"], [0.2839, "First Quarter", "first quarter half"],
+    [0.4661, "Waxing Gibbous", "waxing gibbous"], [0.5339, "Full Moon", "full"], [0.7161, "Waning Gibbous", "waning gibbous"],
+    [0.7839, "Third Quarter", "third quarter half"], [0.9661, "Waning Crescent", "waning crescent"], [1.01, "New Moon", "new"]];
+  const n = names.find(x => f < x[0]);
+  return {f, illum, name: n[1], kind: n[2]};
+}
+function moonSVG(ph, size){
+  // northern-hemisphere view: waxing Moon is lit on the right, waning on the left
+  const R = 46, f = ph.f, waxing = f < 0.5;
+  const k = Math.cos(2*Math.PI*f); // 1 at new, -1 at full
+  const rx = Math.abs(k)*R;
+  const gibbous = ph.illum > 0.5;
+  // lit region: outer half circle on lit side + terminator ellipse
+  const outerSweep = waxing ? 1 : 0;
+  const termSweep = waxing ? (gibbous ? 1 : 0) : (gibbous ? 0 : 1);
+  const path = "M0 " + (-R) + " A" + R + " " + R + " 0 0 " + outerSweep + " 0 " + R + " A" + rx.toFixed(2) + " " + R + " 0 0 " + termSweep + " 0 " + (-R) + "Z";
+  const lit = ph.kind === "new" ? "" : (ph.kind === "full" ? '<circle r="' + R + '" fill="#f4f1e4"/>' : '<path d="' + path + '" fill="#f4f1e4"/>');
+  return '<svg viewBox="-50 -50 100 100" width="' + (size||160) + '" height="' + (size||160) + '" xmlns="http://www.w3.org/2000/svg" aria-label="' + ph.name + '"><circle r="' + R + '" fill="#2a2f4a"/><circle cx="-14" cy="-12" r="7" fill="#232842"/><circle cx="16" cy="14" r="9" fill="#232842"/><circle cx="10" cy="-24" r="4" fill="#232842"/>' + lit + '<circle r="' + R + '" fill="none" stroke="#9aa3c7" stroke-width="2"/></svg>';
+}
+
+/* ---------- Tonight's Sky missions (built-in seasonal list, no network) ---------- */
+// months are 1-12. Facts checked against NASA kids/science pages and the December 2026 sky.
+const SKY = [
+  {id:"moon", icon:"🌙", title:"Tonight's Moon", months:[1,2,3,4,5,6,7,8,9,10,11,12], when:"Any clear night or day when the Moon is out",
+   moon:true,
+   text: ph => "The Moon looks different on different nights. These shapes are called Moon phases. The Moon does not make its own light. It shines because sunlight bounces off it. As the Moon travels around the Earth, we see different amounts of its sunlit side.",
+   look: ph => "Look for the Moon outside. Is it a crescent, a half, a big round circle, or somewhere in between? Draw its shape in your Captain's Log!"},
+  {id:"saturn", icon:"🪐", title:"Saturn in the Evening", months:[9,10,11,12,1,2], when:"Evenings, September to February",
+   text: () => "Saturn is the planet with beautiful rings. In December 2026, Saturn is the only bright planet visible in the evening sky when darkness falls. It looks like a bright, golden star that doesn't twinkle much.",
+   look: () => "Look up high in the evening sky for a steady golden 'star'. Through Papa's telescope, you might see Saturn's rings!"},
+  {id:"orion", icon:"🏹", title:"Orion the Hunter", months:[11,12,1,2,3], when:"Evenings, November to March",
+   text: () => "Orion is a hunter in the sky. Look for three stars in a row. That is his belt! Orion's shoulder star, Betelgeuse, glows red-orange, and his bright foot star, Rigel, glows blue-white.",
+   look: () => "Look toward the east or southeast after dark on winter evenings for three stars in a row, Orion's belt."},
+  {id:"dipper", icon:"🥄", title:"Big Dipper and the North Star", months:[1,2,3,4,5,6,7,8,9,10,11,12], when:"Clear nights, all year",
+   text: () => "The Big Dipper looks like a giant spoon. The two stars at the end of the spoon's cup point to the North Star. The North Star stays in almost the same spot all night, while the other stars slowly circle around it.",
+   look: () => "Find the Big Dipper, then follow the two pointer stars at the end of its cup to the North Star. In the evening in fall and early winter, the Big Dipper is low in the northern sky, so look near the horizon."},
+  {id:"jupiter", icon:"🟠", title:"Jupiter and the Moon", months:[12,1,2,3,4], when:"Late night, around December 26 and 27",
+   special: d => d.getMonth() === 11 && (d.getDate() === 26 || d.getDate() === 27),
+   text: () => "Jupiter is the biggest planet. Around December 26 and 27, 2026, the bright Moon rises in the east a few hours after sunset, and Jupiter is nearby, along with reddish Mars and the star Regulus.",
+   look: () => "A few hours after sunset, look east for the bright Moon. Can you find Jupiter shining nearby? Jupiter looks like a very bright star. Through binoculars or Papa's telescope, you might even see some of Jupiter's biggest moons as tiny dots!"},
+  {id:"jupitergen", icon:"🟠", title:"Find Jupiter", months:[12,1,2,3,4], when:"Late night to dawn, winter",
+   hideIf: d => d.getMonth() === 11 && (d.getDate() === 26 || d.getDate() === 27),
+   text: () => "Jupiter is the biggest planet. In December 2026, Jupiter rises in the east a few hours after sunset and shines until dawn. It looks like a very bright, steady star.",
+   look: () => "Look east later in the evening, or high in the sky before dawn, for a very bright 'star'. That's Jupiter! Through binoculars, you might see some of its biggest moons as tiny dots."},
+  {id:"venus", icon:"⭐", title:"Venus, the Morning Star", months:[11,12,1], when:"Before sunrise, looking east",
+   text: () => "Venus is the brightest planet in our sky. In December 2026, Venus shines in the east before sunrise, so people sometimes call it the Morning Star.",
+   look: () => "Early in the morning, before the Sun comes up, look low in the east for a very bright, beautiful 'star'. That's Venus! Only look for it with a grown-up, and never look at the Sun."},
+  {id:"leo", icon:"🦁", title:"Leo the Lion", months:[2,3,4,5], when:"Evenings, spring",
+   text: () => "Leo is a lion! The stars of his head and mane look like a backwards question mark. Leo's brightest star is called Regulus.",
+   look: () => "On spring evenings, look for Leo's backwards question mark of stars in the eastern sky."},
+  {id:"summer", icon:"🦢", title:"Cygnus the Swan", months:[6,7,8,9], when:"Evenings, summer",
+   text: () => "Cygnus is a swan with long wings, flying across the Milky Way. It is also called the Northern Cross, because its stars make a big cross shape.",
+   look: () => "On summer evenings, look high in the sky for a big cross of stars. That's Cygnus!"},
+  {id:"scorpius", icon:"🦂", title:"Scorpius the Scorpion", months:[6,7,8], when:"Evenings, summer, low in the south",
+   text: () => "Scorpius is a scorpion with a long, curly tail. Its bright red heart star is called Antares.",
+   look: () => "On summer evenings, look low in the south for a curved line of stars with a hook at the end, like a scorpion's tail."},
+  {id:"gemini", icon:"👯", title:"Gemini and the Twin Stars", months:[12,1,2,3], when:"Evenings, winter",
+   text: () => "Gemini is the Twins. Its two brightest stars are called Castor and Pollux. Pollux is the brighter twin.",
+   look: () => "On winter evenings, look for two bright stars close together, the heads of the Twins."}
+];
+function skySeasonList(d){
+  const m = d.getMonth() + 1;
+  return SKY.filter(s => s.months.includes(m) && !(s.hideIf && s.hideIf(d)) && !(s.special && !s.special(d)));
+}
+function fmtDate(d){ return d.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"}); }
+
+/* ---------- Mission Control challenges ---------- */
+// lvl 1 = Easy, 2 = Harder. answer = place id. Facts checked against NASA kids/science pages.
+const MC = [
+  {id:"m1", lvl:1, q:"Fly to the biggest planet!", answer:"jupiter", hints:["It's the biggest planet of all, with a giant storm!","It's the big striped planet with a face. Fly to Jupiter!"]},
+  {id:"m2", lvl:1, q:"Which planet has beautiful rings made of ice and rock? Fly there!", answer:"saturn", hints:["Look for the planet with a ring around it.","It's the planet with rings. Fly to Saturn!"]},
+  {id:"m3", lvl:1, q:"Fly to our home planet!", answer:"earth", hints:["It's the blue and green planet where we live.","Fly to Earth, our home!"]},
+  {id:"m4", lvl:1, q:"Fly to the Moon, where astronauts have walked!", answer:"moon", hints:["It's gray with little round spots called craters.","The gray ball near Earth. Fly to the Moon!"]},
+  {id:"m5", lvl:1, q:"Fly to the star that gives us light and keeps us warm!", answer:"sun", hints:["It's big, yellow, and has rays all around it.","Fly to the Sun!"]},
+  {id:"m6", lvl:1, q:"Which planet looks red because its dust is rusty? Fly there!", answer:"mars", hints:["People call it the Red Planet.","Fly to Mars, the red planet!"]},
+  {id:"m7", lvl:1, q:"Guess first: which is bigger, the Earth or the Moon? Fly to the bigger one!", answer:"earth", hints:["The Moon goes around the Earth, and it's smaller.","Earth is bigger than the Moon. Fly to Earth!"]},
+  {id:"m8", lvl:2, q:"Which planet is the hottest? Fly there!", answer:"venus", hints:["Its thick clouds trap heat like a big, warm blanket.","Fly to Venus, the hottest planet!"]},
+  {id:"m9", lvl:2, q:"Which planet spins on its side and rolls around the Sun like a ball? Fly there!", answer:"uranus", hints:["It's a blue-green planet.","Fly to Uranus!"]},
+  {id:"m10", lvl:2, q:"Which is the farthest planet from the Sun? Fly there!", answer:"neptune", hints:["It's a deep blue planet with the fastest winds.","Fly to Neptune, the farthest planet!"]},
+  {id:"m11", lvl:2, q:"Where do astronauts live and work in space? Fly there!", answer:"iss", hints:["It's not a planet. It has big blue solar panels.","Fly to the Space Station!"]},
+  {id:"m12", lvl:2, q:"Which dwarf planet has a giant heart made of ice? Fly there!", answer:"pluto", hints:["It's smaller than our Moon.","Fly to Pluto!"]},
+  {id:"m13", lvl:2, q:"Guess first: which is smaller, Mercury or our Moon? Fly to the smaller one!", answer:"moon", hints:["Our Moon is smaller than the planet Mercury.","The Moon is smaller! Fly to the Moon!"]},
+  {id:"m14", lvl:2, q:"Which planet is the closest planet to the Sun? Fly there!", answer:"mercury", hints:["It's a small gray planet near the Sun.","Fly to Mercury, the closest planet to the Sun!"]},
+  {id:"m15", lvl:2, q:"What is like a big, dirty snowball with a long glowing tail? Fly there!", answer:"comet", hints:["Its tail always points away from the Sun.","Fly to the Comet!"]},
+  {id:"m16", lvl:2, q:"Where is the ring of space rocks between Mars and Jupiter? Fly there!", answer:"asteroids", hints:["It's between Mars and Jupiter.","Fly to the Asteroid Belt!"]}
+];
+const MC_BADGES = [
+  {id:"mc3", need:3, icon:"🥉", title:"Space Cadet"},
+  {id:"mc8", need:8, icon:"🥈", title:"Star Pilot"},
+  {id:"mcAll", need:MC.length, icon:"🏆", title:"Mission Master"}
+];
+
+/* ---------- Overlays & navigation ---------- */
+const msnOv = document.getElementById("msnOv"), logOv = document.getElementById("logOv"), drawOv = document.getElementById("drawOv"), grownOv = document.getElementById("grownOv");
+const anyNewOv = () => msnOv.classList.contains("show") || logOv.classList.contains("show") || drawOv.classList.contains("show") || grownOv.classList.contains("show");
+const _busy = busy;
+busy = function(){ return _busy() || anyNewOv(); };
+function showView(name){
+  document.getElementById("msnHome").style.visibility = name === "msnHomeView" ? "visible" : "hidden";
+  ["msnHomeView","skyView","skyDetail","mcView"].forEach(v => document.getElementById(v).style.display = v === name ? "flex" : "none");
+}
+function openMissions(){
+  if(busy()) return;
+  msnOv.classList.add("show"); chime(); showView("msnHomeView");
+  const n = skySeasonList(new Date()).length;
+  document.getElementById("skyChoiceSub").textContent = n + " sky missions this season";
+  document.getElementById("mcChoiceSub").textContent = P.mcDone.length + " of " + MC.length + " solved";
+  say("Missions! Pick Tonight's Sky, or Mission Control, " + PLAYER_NAME + ".");
+}
+function closeMissions(){ msnOv.classList.remove("show"); stopTalking(); }
+function setHint(t){ document.getElementById("hint").textContent = t; }
+
+/* ---------- Tonight's Sky UI ---------- */
+function renderSky(){
+  const now = new Date(), ph = moonPhase(now);
+  document.getElementById("moonToday").innerHTML = moonSVG(ph, 120) + '<div style="font-weight:bold;font-size:clamp(17px,2.8vmin,26px);text-align:left">Today the Moon is:<br><span style="color:#ffd84d;font-size:1.2em">' + ph.name + '</span></div>';
+  const list = skySeasonList(now);
+  const grid = document.getElementById("skyGrid"); grid.innerHTML = "";
+  list.forEach(s => {
+    const done = P.skyDone.includes(s.id);
+    const t = document.createElement("button");
+    t.className = "tile" + (done ? " done" : ""); t.dataset.id = s.id; t.setAttribute("aria-label", s.title);
+    const special = s.special && s.special(now);
+    t.innerHTML = '<span class="pic">' + s.icon + '</span><span>' + s.title + '</span><span class="when">' + (special ? "⭐ Tonight! " : "") + s.when + '</span>' + STAR_SVG.replace("<svg", '<svg class="got"');
+    t.addEventListener("click", e => { e.stopPropagation(); openSkyDetail(s.id); });
+    grid.appendChild(t);
+  });
+  document.getElementById("skyCount").textContent = "⭐ " + list.filter(s => P.skyDone.includes(s.id)).length + " / " + list.length;
+}
+let skyCur = null;
+function skySpeech(s){
+  const ph = moonPhase(new Date());
+  let t = s.title + "! ";
+  if(s.moon) t += "Right now, the Moon is a " + ph.name + ". ";
+  t += s.text(ph) + " " + s.look(ph) + " Go look with Papa!";
+  return t;
+}
+function openSkyDetail(id){
+  const s = SKY.find(x => x.id === id); skyCur = s;
+  const ph = moonPhase(new Date()), done = P.skyDone.includes(s.id);
+  let pic = "";
+  if(s.moon) pic = '<div class="moonbox">' + moonSVG(ph, 170) + '<div style="font-weight:bold;font-size:clamp(18px,3vmin,28px)">Today: ' + ph.name + '</div></div>';
+  else if(s.id === "dipper") pic = '<div class="skypic">' + dipperPointerSVG() + '</div>';
+  else { const c = CONSTS.find(c => c.id === ({orion:"orion", leo:"leo", summer:"cygnus", scorpius:"scorpius"})[s.id]); if(c) pic = '<div class="skypic">' + csMini(c, true) + '</div>'; }
+  const d = document.getElementById("skyDetail");
+  d.innerHTML = '<div class="cs-head" style="width:min(100%,1000px)"><button class="bigbtn b-purple cs-back" id="skyDetailBack" aria-label="Back to sky missions">' + ICON_AGAIN + '<span>Sky missions</span></button><div style="flex:1"></div></div>'
+    + '<div class="detail"><h1>' + s.icon + " " + s.title + '</h1>' + pic
+    + (s.moon ? '<p>Right now, the Moon is a ' + ph.name + '.</p>' : "")
+    + '<p>' + s.text(ph) + '</p><p>' + s.look(ph) + '</p><div class="papa">Go look with Papa!</div>'
+    + (done ? '<p style="color:#b8860b">⭐ You saw it! It is in your Captain\'s Log.</p>' : "")
+    + '<div class="btns"><button class="bigbtn b-blue" id="skyAgain">' + ICON_SPEAK + '<span>Hear it again</span></button>'
+    + '<button class="bigbtn b-green" id="skySaw">' + STAR_SVG.replace("<svg","<svg style=\"width:36px;height:36px\"") + '<span>' + (done ? "Draw it!" : "I saw it!") + '</span></button></div></div>';
+  showView("skyDetail");
+  document.getElementById("skyDetailBack").addEventListener("click", e => { e.stopPropagation(); renderSky(); showView("skyView"); say("Pick a sky mission, " + PLAYER_NAME + "!"); });
+  document.getElementById("skyAgain").addEventListener("click", e => { e.stopPropagation(); say(skySpeech(s)); });
+  document.getElementById("skySaw").addEventListener("click", e => { e.stopPropagation(); skySaw(s); });
+  say(skySpeech(s));
+}
+function skySaw(s){
+  if(!P.skyDone.includes(s.id)){ P.skyDone.push(s.id); saveProgress(); chime(); }
+  openDraw(s.id, s.title, true);
+}
+function dipperPointerSVG(){
+  // Big Dipper with the pointer stars (Dubhe and Merak) leading to the North Star, schematic
+  const st = CONSTS.find(c => c.id === "bigdipper").stars;
+  const pts = st.map(s => [s[0]*0.7 + 26, s[1]*0.55 + 40]);
+  const dubhe = pts[0], merak = pts[1];
+  // direction from merak through dubhe
+  const dx = dubhe[0]-merak[0], dy = dubhe[1]-merak[1], L = Math.hypot(dx,dy);
+  const ns = [dubhe[0] + dx/L*30, dubhe[1] + dy/L*30];
+  let p = '<path d="M' + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L") + " L" + pts[3][0].toFixed(1) + " " + pts[3][1].toFixed(1) + '" stroke="#ffd84d" stroke-width="1.4" fill="none"/>';
+  p += pts.map(q => '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.4" fill="#fff"/>').join("");
+  p += '<path d="M' + merak[0].toFixed(1) + " " + merak[1].toFixed(1) + " L" + ns[0].toFixed(1) + " " + ns[1].toFixed(1) + '" stroke="#7ee8fa" stroke-width="1" stroke-dasharray="2 2"/>';
+  p += '<circle cx="' + ns[0].toFixed(1) + '" cy="' + ns[1].toFixed(1) + '" r="3.2" fill="#fffbe6"/><text x="' + (ns[0]+4).toFixed(1) + '" y="' + (ns[1]+2).toFixed(1) + '" font-size="6" fill="#ffe9a8" font-weight="bold">North Star</text>';
+  p += '<text x="' + (pts[5][0]-4).toFixed(1) + '" y="' + (pts[5][1]-8).toFixed(1) + '" font-size="6" fill="#ffe9a8" font-weight="bold">Big Dipper</text>';
+  return '<svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">' + p + '</svg>';
+}
+
+/* ---------- Mission Control ---------- */
+let mc = null; // {lvl, queue, i, wrong, solvedThisRun}
+function mcPool(lvl){ return MC.filter(m => lvl === "hard" ? true : m.lvl === 1); }
+function renderMcHome(){
+  const hard = P.mcLevel === "hard";
+  document.getElementById("mcEasyBtn").classList.toggle("on", !hard);
+  document.getElementById("mcHardBtn").classList.toggle("on", hard);
+  const pool = mcPool(P.mcLevel);
+  document.getElementById("mcProg").textContent = pool.filter(m => P.mcDone.includes(m.id)).length + " of " + pool.length + " solved";
+}
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function startMissions(){
+  const pool = mcPool(P.mcLevel);
+  let todo = pool.filter(m => !P.mcDone.includes(m.id));
+  if(!todo.length) todo = pool; // all solved: play again for fun
+  mc = {queue: shuffle(todo), i: 0, wrong: 0, count: 0};
+  closeMissions();
+  nextMission(true);
+}
+function curMission(){ return mc ? mc.queue[mc.i % mc.queue.length] : null; }
+function nextMission(first){
+  if(!mc) return;
+  mc.wrong = 0; clearMcHints();
+  const m = curMission();
+  const bar = document.getElementById("missionBar"); bar.classList.add("show");
+  document.getElementById("mcLvl").textContent = P.mcLevel === "hard" ? "🚀🚀 Harder" : "⭐ Easy";
+  document.getElementById("mcText").textContent = m.q;
+  setHint("Mission Control: find the answer!");
+  say((first ? "Mission Control to Captain " + PLAYER_NAME + "! " : "Next mission! ") + m.q);
+}
+function clearMcHints(){ document.querySelectorAll(".body-btn.mc-hint").forEach(e => e.classList.remove("mc-hint")); }
+function stopMissions(speak){
+  mc = null; clearMcHints();
+  document.getElementById("missionBar").classList.remove("show");
+  setHint("Tap a planet to fly there!");
+  if(speak) say("Mission Control signing off. Great flying, " + PLAYER_NAME + "!");
+}
+// returns true if the tap was handled by Mission Control
+function mcHandleTap(id){
+  if(!mc) return false;
+  const m = curMission();
+  if(id === m.answer){
+    const [px, py] = parkPoint(id); rocketAt = id;
+    setHint("Flying to " + BODIES.find(b=>b.id===id).name + "...");
+    flyTo(px, py, () => mcCorrect(m, id));
+    return true;
+  }
+  mc.wrong++;
+  const bar = document.getElementById("missionBar"); bar.classList.remove("shake"); void bar.offsetWidth; bar.classList.add("shake");
+  tone(196, 0, .2, "sine", .08);
+  const name = BODIES.find(b=>b.id===id).name;
+  if(mc.wrong === 1) say("That's " + name + ". Not quite! Try again, " + PLAYER_NAME + ". " + m.q);
+  else if(mc.wrong === 2) say("Good try! Here's a hint. " + m.hints[0]);
+  else { say("Here's a bigger hint. " + m.hints[1]); els[m.answer].classList.add("mc-hint"); }
+  return true;
+}
+function mcCorrect(m, id){
+  const b = BODIES.find(b => b.id === id);
+  const isNew = !P.mcDone.includes(m.id);
+  if(isNew){ P.mcDone.push(m.id); saveProgress(); }
+  mc.count++;
+  clearMcHints();
+  // also counts as a visit star, like a normal visit
+  const firstVisit = !visited.has(id);
+  if(firstVisit){ visited.add(id); els[id].classList.add("visited"); document.querySelector('.slot[data-id="' + id + '"]').classList.add("on"); updateCount(); saveProgress(); }
+  currentId = id;
+  const a = vbAspect(id), s = 220;
+  document.getElementById("cardArt").innerHTML = svgFor(id, s*a.w/120, s*a.h/120).replace('class="art"','class="big" style="width:auto;max-width:100%"');
+  document.getElementById("cardName").textContent = b.name;
+  document.getElementById("card").style.setProperty("--c", b.color);
+  const earned = document.getElementById("earned");
+  earned.innerHTML = STAR_SVG + "<span>" + (isNew ? "Mission complete! You earned a badge star!" : "Mission complete!") + "</span>"; earned.style.display = "inline-flex";
+  showFact(b, factIdx[id] || 0, false);
+  cardOv.classList.add("show");
+  chime();
+  const badge = MC_BADGES.find(bd => bd.need === P.mcDone.length || (bd.id === "mcAll" && P.mcDone.length >= MC.length));
+  mcPendingSay = "Mission complete! Great job, Captain " + PLAYER_NAME + "! " + b.name + "! " + b.facts[shownIdx] + (badge ? " You earned the " + badge.title + " badge!" : "");
+  setTimeout(() => { if(mcPendingSay){ say(mcPendingSay); mcPendingSay = null; } }, 60);
+  mcAwaitNext = true;
+  if(badge) setTimeout(fanfare, 500);
+}
+let mcAwaitNext = false, mcPendingSay = null;
+const _closeCard = closeCard;
+closeCard = function(){
+  _closeCard();
+  if(mcAwaitNext){ mcAwaitNext = false; if(mc){ mc.i++; setTimeout(() => nextMission(false), 400); } }
+};
+
+/* ---------- Captain's Log ---------- */
+let bookPage = 0;
+const BOOK_PAGES = ["My Places", "My Star Pictures", "My Mission Badges", "My Sky Journal"];
+function openLog(){
+  if(busy()) return;
+  logOv.classList.add("show"); chime(); bookPage = 0; renderBook();
+  say("Captain's Log! Look at all the stars you collected, " + PLAYER_NAME + ".");
+}
+function closeLog(){ logOv.classList.remove("show"); stopTalking(); }
+function renderBook(){
+  const pg = document.getElementById("bookPage");
+  let h = "<h2>" + BOOK_PAGES[bookPage] + "</h2>";
+  if(bookPage === 0){
+    h += '<div class="log-grid">' + BODIES.map(b => '<button class="log-item' + (visited.has(b.id) ? " on" : "") + '" data-say="' + (visited.has(b.id) ? b.name + "! " + b.facts[0] : "You haven't visited " + b.name + " yet. Go fly there!") + '">'
+      + svgFor(b.id, "100%", "100%", true).replace('class="art"','class="art"') + STAR_SVG.replace("<svg", '<svg class="st"') + "<span>" + b.name + "</span></button>").join("") + "</div>";
+    h += '<p style="text-align:center;font-weight:bold;margin:10px 0 0">' + visited.size + " of " + BODIES.length + " places visited</p>";
+  } else if(bookPage === 1){
+    h += '<div class="log-grid">' + CONSTS.map(c => '<button class="log-item' + (csDone.has(c.id) ? " on" : "") + '" data-say="' + (csDone.has(c.id) ? c.name + "! " + c.facts[0] : "You haven't made " + c.name.replace(/^The /,"the ") + " yet. Try it in Star Pictures!") + '">'
+      + '<div class="mini-cs" style="background:#120a3a;border-radius:12px">' + csMini(c, csDone.has(c.id)) + "</div>" + STAR_SVG.replace("<svg", '<svg class="st"') + "<span>" + c.name + "</span></button>").join("") + "</div>";
+    h += '<p style="text-align:center;font-weight:bold;margin:10px 0 0">' + csDone.size + " of " + CONSTS.length + " star pictures made</p>";
+  } else if(bookPage === 2){
+    const badges = MC_BADGES.map(bd => ({...bd, got: P.mcDone.length >= bd.need, sub: P.mcDone.length >= bd.need ? "Earned!" : P.mcDone.length + " / " + bd.need + " missions"}))
+      .concat([{id:"sky1", icon:"🔭", title:"Sky Watcher", got: P.skyDone.length >= 1, sub: P.skyDone.length >= 1 ? "Earned!" : "Do a Tonight's Sky mission"},
+               {id:"sky5", icon:"🌌", title:"Star Gazer", got: P.skyDone.length >= 5, sub: P.skyDone.length >= 5 ? "Earned!" : P.skyDone.length + " / 5 sky missions"},
+               {id:"all", icon:"🌟", title:"Space Explorer", got: visited.size === BODIES.length, sub: visited.size + " / " + BODIES.length + " places"}]);
+    h += '<div class="log-grid">' + badges.map(bd => '<button class="log-item' + (bd.got ? " on" : "") + '" data-say="' + (bd.got ? "The " + bd.title + " badge! You earned it, " + PLAYER_NAME + "!" : "The " + bd.title + " badge. " + bd.sub + ".") + '">'
+      + '<span class="badge">' + bd.icon + "</span><span>" + bd.title + '</span><span style="font-weight:normal;font-size:.8em;opacity:.75">' + bd.sub + "</span></button>").join("") + "</div>";
+    h += '<p style="text-align:center;font-weight:bold;margin:10px 0 0">' + P.mcDone.length + " of " + MC.length + " Mission Control missions solved</p>";
+  } else {
+    const entries = P.skyDone.map(id => SKY.find(s => s.id === id)).filter(Boolean);
+    if(!entries.length) h += '<div class="empty">No sky sightings yet!<br>Try a Tonight\'s Sky mission, then tap "I saw it!"</div>';
+    h += entries.map(s => { const dr = P.drawings[s.id];
+      return '<div class="sky-entry"><div class="thumb">' + (dr ? '<img src="' + dr + '" alt="drawing">' : s.icon) + '</div><div class="txt">' + s.title + "<small>" + (dr ? "Your drawing" : "Tap Draw to add a picture!") + '</small></div>'
+        + '<button data-draw="' + s.id + '">✏️ ' + (dr ? "Draw again" : "Draw") + "</button></div>"; }).join("");
+  }
+  pg.innerHTML = h;
+  pg.querySelectorAll(".log-item").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); say(b.dataset.say); }));
+  pg.querySelectorAll("[data-draw]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); const s = SKY.find(x => x.id === b.dataset.draw); openDraw(s.id, s.title, false); }));
+  document.getElementById("bookPg").textContent = (bookPage+1) + " / " + BOOK_PAGES.length;
+  document.getElementById("bookPrev").disabled = bookPage === 0;
+  document.getElementById("bookNext").disabled = bookPage === BOOK_PAGES.length - 1;
+}
+function turnPage(d){
+  const n = bookPage + d; if(n < 0 || n >= BOOK_PAGES.length) return;
+  bookPage = n; renderBook(); tone(660, 0, .12, "triangle", .08);
+  say(BOOK_PAGES[bookPage] + ".");
+}
+
+/* ---------- Drawing (stored only on this device) ---------- */
+const drawCv = document.getElementById("drawCv"), dctx = drawCv.getContext("2d");
+let drawId = null, drawFromSky = false, drawColor = "#ffffff", drawing = false, lastPt = null;
+const DRAW_COLS = ["#ffffff", "#ffd84d", "#7ee8fa", "#ff8fab", "#9be564", "#ff9f43"];
+document.getElementById("drawCols").innerHTML = DRAW_COLS.map((c,i) => '<button class="col' + (i===0?" on":"") + '" data-c="' + c + '" style="background:' + c + '" aria-label="color"></button>').join("")
+  + '<button class="col" data-c="erase" style="background:#0b0726;color:#fff;font-size:24px" aria-label="eraser">⌫</button>';
+document.getElementById("drawCols").addEventListener("click", e => {
+  const b = e.target.closest(".col"); if(!b) return; e.stopPropagation();
+  document.querySelectorAll("#drawCols .col").forEach(x => x.classList.remove("on")); b.classList.add("on");
+  drawColor = b.dataset.c;
+});
+function clearCanvas(){ dctx.fillStyle = "#0b0726"; dctx.fillRect(0, 0, drawCv.width, drawCv.height);
+  dctx.fillStyle = "#fff"; for(let i=0;i<60;i++){ dctx.globalAlpha = Math.random()*.6+.2; dctx.beginPath(); dctx.arc(Math.random()*800, Math.random()*600, Math.random()*1.5+.3, 0, 7); dctx.fill(); } dctx.globalAlpha = 1; }
+function openDraw(id, title, fromSky){
+  drawId = id; drawFromSky = fromSky;
+  msnOv.classList.remove("show");
+  drawOv.classList.add("show");
+  document.getElementById("drawTitle").textContent = "Draw " + title + "!";
+  clearCanvas();
+  if(P.drawings[id]){ const img = new Image(); img.onload = () => dctx.drawImage(img, 0, 0, drawCv.width, drawCv.height); img.src = P.drawings[id]; }
+  say("You saw " + title.replace("Tonight's ", "the ") + "! Great job, " + PLAYER_NAME + "! Draw what you saw with your finger.");
+}
+function dpos(e){ const r = drawCv.getBoundingClientRect(); return [(e.clientX - r.left) * drawCv.width / r.width, (e.clientY - r.top) * drawCv.height / r.height]; }
+drawCv.addEventListener("pointerdown", e => { e.preventDefault(); drawing = true; lastPt = dpos(e); try{ drawCv.setPointerCapture(e.pointerId); }catch(x){} drawDot(lastPt); });
+drawCv.addEventListener("pointermove", e => { if(!drawing) return; e.preventDefault(); const p = dpos(e); drawLine(lastPt, p); lastPt = p; });
+["pointerup","pointercancel","pointerleave"].forEach(t => drawCv.addEventListener(t, () => { drawing = false; }));
+function drawDot(p){ dctx.fillStyle = drawColor === "erase" ? "#0b0726" : drawColor; dctx.beginPath(); dctx.arc(p[0], p[1], drawColor === "erase" ? 18 : 6, 0, 7); dctx.fill(); }
+function drawLine(a, b){ dctx.strokeStyle = drawColor === "erase" ? "#0b0726" : drawColor; dctx.lineWidth = drawColor === "erase" ? 36 : 12; dctx.lineCap = "round"; dctx.lineJoin = "round";
+  dctx.beginPath(); dctx.moveTo(a[0], a[1]); dctx.lineTo(b[0], b[1]); dctx.stroke(); }
+function closeDraw(save){
+  if(save && drawId){
+    try{
+      const small = document.createElement("canvas"); small.width = 400; small.height = 300;
+      small.getContext("2d").drawImage(drawCv, 0, 0, 400, 300);
+      P.drawings[drawId] = small.toDataURL("image/jpeg", 0.8); saveProgress();
+    }catch(e){}
+  }
+  drawOv.classList.remove("show"); stopTalking();
+  logOv.classList.add("show"); bookPage = 3; renderBook();
+  if(save){ chime(); say("Your picture is saved in your Captain's Log, " + PLAYER_NAME + "!"); }
+}
+document.getElementById("drawClear").innerHTML = ICON_AGAIN + "<span>Start over</span>";
+document.getElementById("drawSave").innerHTML = STAR_SVG.replace("<svg","<svg style=\"width:36px;height:36px\"") + "<span>Save to my Log</span>";
+document.getElementById("drawClear").addEventListener("click", e => { e.stopPropagation(); clearCanvas(); });
+document.getElementById("drawSave").addEventListener("click", e => { e.stopPropagation(); closeDraw(true); });
+document.getElementById("drawBack").addEventListener("click", e => { e.stopPropagation(); closeDraw(false); });
+
+/* ---------- Grown-ups: press and hold to open, confirm reset ---------- */
+const grownBtn = document.getElementById("grownBtn");
+let holdT = null;
+function holdStart(e){ e.stopPropagation(); clearTimeout(holdT); holdT = setTimeout(() => { holdT = null; openGrown(); }, 1800); }
+function holdEnd(e){ if(e) e.stopPropagation(); if(holdT){ clearTimeout(holdT); holdT = null; toast("Grown-ups: press and hold ⚙️"); } }
+grownBtn.addEventListener("pointerdown", holdStart);
+["pointerup","pointercancel","pointerleave"].forEach(t => grownBtn.addEventListener(t, holdEnd));
+grownBtn.addEventListener("contextmenu", e => e.preventDefault());
+grownBtn.addEventListener("click", e => e.stopPropagation());
+function openGrown(){
+  grownOv.classList.add("show");
+  document.getElementById("resetConfirm").style.display = "none";
+  document.getElementById("storeWarn").style.display = storeOK ? "none" : "block";
+}
+document.getElementById("grownClose").addEventListener("click", e => { e.stopPropagation(); grownOv.classList.remove("show"); });
+document.getElementById("resetBtn").addEventListener("click", e => { e.stopPropagation(); document.getElementById("resetConfirm").style.display = "flex"; });
+document.getElementById("resetNo").addEventListener("click", e => { e.stopPropagation(); document.getElementById("resetConfirm").style.display = "none"; });
+document.getElementById("resetYes").addEventListener("click", e => {
+  e.stopPropagation();
+  visited.clear(); csDone.clear();
+  Object.assign(P, {visited: [], csDone: [], csEasy: true, mcLevel: "easy", mcDone: [], skyDone: [], drawings: {}, partyShown: false});
+  csEasy = true; stopMissions(false);
+  try{ localStorage.removeItem(SAVE_KEY); }catch(x){}
+  document.querySelectorAll(".body-btn.visited,.slot.on").forEach(el => el.classList.remove("visited","on"));
+  updateCount(); grownOv.classList.remove("show"); renderBook();
+  toast("Progress reset.");
+});
+
+/* ---------- Idle reminder ---------- */
+let idleT = null;
+function resetIdle(){
+  clearTimeout(idleT);
+  idleT = setTimeout(idleReminder, 7000);
+}
+function idleReminder(){
+  if(busy() || mc) { resetIdle(); return; }
+  const left = BODIES.filter(b => !visited.has(b.id));
+  if(left.length){
+    const b = left[Math.floor(Math.random()*left.length)];
+    b && els[b.id].classList.remove("idle-hint"); void els[b.id].offsetWidth; els[b.id].classList.add("idle-hint");
+    say("Tap a planet to fly there, " + PLAYER_NAME + "! Maybe visit " + b.name + "?");
+  } else if(csDone.size < CONSTS.length){
+    const sb = document.getElementById("skyBtn"); sb.classList.remove("idle-hint"); void sb.offsetWidth;
+    say("You've visited every place! Try Star Pictures, " + PLAYER_NAME + ", or a mission!");
+  } else {
+    say("Try a mission, " + PLAYER_NAME + "! Tap Missions to play Mission Control or see Tonight's Sky.");
+  }
+  idleT = setTimeout(idleReminder, 20000);
+}
+["pointerdown","keydown"].forEach(t => document.addEventListener(t, resetIdle, {capture:true, passive:true}));
+
+/* ---------- Wire up buttons ---------- */
+document.getElementById("msnHome").innerHTML = ICON_GO + "<span>Back to space</span>";
+document.getElementById("logHome").innerHTML = ICON_GO + "<span>Back to space</span>";
+document.getElementById("skyBack").innerHTML = ICON_AGAIN + "<span>Missions</span>";
+document.getElementById("mcBack").innerHTML = ICON_AGAIN + "<span>Missions</span>";
+document.getElementById("drawBack").innerHTML = ICON_AGAIN + "<span>Captain's Log</span>";
+document.getElementById("logBtn").addEventListener("click", e => { e.stopPropagation(); openLog(); });
+document.getElementById("msnBtn").addEventListener("click", e => { e.stopPropagation(); openMissions(); });
+document.getElementById("msnHome").addEventListener("click", e => { e.stopPropagation(); closeMissions(); });
+document.getElementById("logHome").addEventListener("click", e => { e.stopPropagation(); closeLog(); });
+document.getElementById("goSky").addEventListener("click", e => { e.stopPropagation(); renderSky(); showView("skyView"); say("Tonight's Sky! Pick a sky mission to do outside with Papa."); });
+document.getElementById("goMc").addEventListener("click", e => { e.stopPropagation(); renderMcHome(); showView("mcView"); say("Mission Control! Pick Easy or Harder, then tap Start missions!"); });
+document.getElementById("skyBack").addEventListener("click", e => { e.stopPropagation(); showView("msnHomeView"); });
+document.getElementById("mcBack").addEventListener("click", e => { e.stopPropagation(); showView("msnHomeView"); });
+document.getElementById("mcEasyBtn").addEventListener("click", e => { e.stopPropagation(); P.mcLevel = "easy"; saveProgress(); renderMcHome(); say("Easy missions!"); });
+document.getElementById("mcHardBtn").addEventListener("click", e => { e.stopPropagation(); P.mcLevel = "hard"; saveProgress(); renderMcHome(); say("Harder missions! These are for smart space explorers."); });
+document.getElementById("mcStart").addEventListener("click", e => { e.stopPropagation(); startMissions(); });
+document.getElementById("mcRepeat").addEventListener("click", e => { e.stopPropagation(); const m = curMission(); if(m) say(m.q); });
+document.getElementById("mcStop").addEventListener("click", e => { e.stopPropagation(); stopMissions(true); });
+document.getElementById("bookPrev").addEventListener("click", e => { e.stopPropagation(); turnPage(-1); });
+document.getElementById("bookNext").addEventListener("click", e => { e.stopPropagation(); turnPage(1); });
+[msnOv, logOv].forEach(o => o.addEventListener("click", e => e.stopPropagation()));
+
+/* ---------- Save progress when things change ---------- */
+const _openCard = openCard;
+openCard = function(id){ _openCard(id); saveProgress(); };
+const _csFinish = csFinish;
+csFinish = function(){ _csFinish(); setTimeout(saveProgress, 800); };
+csEasy = P.csEasy !== false;
+
+/* ---------- Layout: keep menu buttons clear of the map on small screens ---------- */
+applyVisitedUI();
+resetIdle();
+
 window.__space = {visited, BODIES, factIdx, CONSTS, csDone, audio: () => ({ctx: actx && actx.state, silent: !!SILENT && !SILENT.paused})}; // handy for testing
+window.__space.progress = () => JSON.parse(JSON.stringify(P));
+window.__space.moonPhase = moonPhase;
+window.__space.MC = MC;
+window.__space.SKY = SKY;
+window.__space.mcState = () => mc && {id: curMission().id, answer: curMission().answer, wrong: mc.wrong};
 })();
 </script>
 </body>
