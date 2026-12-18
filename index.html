@@ -682,7 +682,15 @@ function setTalking(on){
 // Speak in short bouncy chunks: each sentence gets a slightly different pitch and speed.
 function say(text){
   const seq = ++speakSeq;
-  const parts = text.match(/[^.!?]+[.!?]*/g) || [text];
+  // Speak in a few longer pieces instead of one piece per sentence. On iPad, every new piece
+  // restarts the voice, which made it sound choppy, and one very long piece can cut off after ~15 s.
+  const sentences = (text.match(/[^.!?]+[.!?]*/g) || [text]).map(x => x.trim()).filter(Boolean);
+  const parts = [];
+  for(const sen of sentences){
+    if(parts.length && (parts[parts.length-1] + " " + sen).length <= 170) parts[parts.length-1] += " " + sen;
+    else parts.push(sen);
+  }
+  if(!parts.length) parts.push(text);
   clearTimeout(talkTimer); setTalking(true);
   // fallback so the talking animation always stops (some browsers never fire onend)
   const words = text.split(/\s+/).length;
@@ -698,10 +706,9 @@ function say(text){
         const u = new SpeechSynthesisUtterance(part.trim());
         if(voice) u.voice = voice;
         u.lang = voice ? voice.lang : "en-US";
-        const base = kidVoice ? 1.15 : 1.45;
-        const exclaim = /!\s*$/.test(part);
-        u.pitch = Math.min(2, base + (i % 2 ? .12 : 0) + (exclaim ? .1 : 0));
-        u.rate = (i === 0 ? .95 : .86) + (i % 2 ? .04 : 0);
+        // steady pitch and speed, and a little lower than before, so the words are easier to hear clearly
+        u.pitch = kidVoice ? 1.1 : 1.2;
+        u.rate = .92;
         u.volume = 1;
         if(i === parts.length - 1){
           u.onend = () => { if(seq === speakSeq){ clearTimeout(talkTimer); clearTimeout(speechWatch); setTalking(false); duckSfx(false); } };
