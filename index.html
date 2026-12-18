@@ -933,7 +933,7 @@ function openCard(id){
   cardOv.classList.add("show");
   document.getElementById("hint").textContent = "Tap a planet to fly there!";
 }
-function showFact(b, i, withName){
+function showFact(b, i, withName, speak){
   i = i % b.facts.length;
   factIdx[b.id] = (i + 1) % b.facts.length; // next visit gets the next fact
   shownIdx = i;
@@ -946,7 +946,7 @@ function showFact(b, i, withName){
   lastIntroNamed = useName;
   const pool = useName ? NAMED_INTROS : INTROS;
   const intro = pool[Math.floor(Math.random()*pool.length)].replace("NAME", PLAYER_NAME);
-  say((withName ? b.name + "! " : "") + intro + " " + b.facts[i]);
+  if(speak !== false) say((withName ? b.name + "! " : "") + intro + " " + b.facts[i]);
 }
 function closeCard(){
   cardOv.classList.remove("show"); stopTalking();
@@ -1633,7 +1633,7 @@ function mcCorrect(m, id){
   document.getElementById("card").style.setProperty("--c", b.color);
   const earned = document.getElementById("earned");
   earned.innerHTML = STAR_SVG + "<span>" + (isNew ? "Mission complete! You earned a badge star!" : "Mission complete!") + "</span>"; earned.style.display = "inline-flex";
-  showFact(b, factIdx[id] || 0, false);
+  showFact(b, factIdx[id] || 0, false, false); // the mission message below speaks the fact once
   cardOv.classList.add("show");
   chime();
   const badge = MC_BADGES.find(bd => bd.need === P.mcDone.length || (bd.id === "mcAll" && P.mcDone.length >= MC.length));
