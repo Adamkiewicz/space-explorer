@@ -832,10 +832,14 @@ function layout(){
   for(const b of BODIES){
     const [fx, fy] = L[b.id];
     let x = W*fx, y = topPad + (H-topPad-botPad)*fy;
-    if(b.id === "sun"){ if(land) x = Math.max(x, base*b.size*.67); else y = Math.max(y, base*b.size*.62 + 6); }
-    const d = Math.max(base*b.size, 44);
+    let d = Math.max(base*b.size, 44);
     const a = vbAspect(b.id);
-    const w = d * a.w/120, h = d * a.h/120;
+    let w = d * a.w/120, h = d * a.h/120;
+    if(b.id === "sun" && land) x = Math.max(x, base*b.size*.67);
+    if(b.id === "sun" && !land){ // portrait: keep the Sun and its rays below the top bar, without pushing its bottom down toward Venus
+      const minTop = (tb ? tb.offsetHeight : 54) + 6, bottom = y + h/2;
+      if(bottom - h < minTop){ const s = Math.max(44, bottom - minTop)/h; w *= s; h *= s; d *= s; y = bottom - h/2; }
+    }
     const holder = els[b.id].firstElementChild;
     holder.innerHTML = svgFor(b.id, w, h);
     const lab = els[b.id].querySelector(".label");
