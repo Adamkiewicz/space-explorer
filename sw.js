@@ -1,5 +1,5 @@
 /* Space Explorer offline cache. Caches the game files on first visit so it works offline afterwards. */
-const CACHE = "space-explorer-v4";
+const CACHE = "space-explorer-v5";
 const FILES = ["./", "./index.html", "./apple-touch-icon.png", "./icon-512.png", "./manifest.webmanifest"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
